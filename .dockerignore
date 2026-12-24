@@ -1,0 +1,10 @@
+**/node_modules
+**/.env
+**/.env.*
+**/dist
+**/dump.rdb
+.git
+backend/tests
+backend/chain-sol
+backend/client-sdk
+backend/scripts

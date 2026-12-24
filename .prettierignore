@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+package-lock.json
+backend/chain-sol/artifacts
+backend/chain-sol/cache
+backend/chain-sol/contracts
+backend/dump.rdb
