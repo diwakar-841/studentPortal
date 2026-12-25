@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { isAdmin, isStaff } from "../api/client.js";
+import { isAdmin, isStaff, mustChangePassword } from "../api/client.js";
 import { useAuth } from "../auth/useAuth.js";
 import Icon from "./Icon.jsx";
 import NotificationBell from "./NotificationBell.jsx";
@@ -9,6 +9,7 @@ import ThemeToggle from "./ThemeToggle.jsx";
 const APP_NAME = "Student portal";
 
 const TITLES = [
+  ["/accounts/new", "Add account"],
   ["/students/trash", "Trash"],
   ["/students/import", "Import students"],
   ["/students/new", "New student"],
@@ -26,7 +27,6 @@ const TITLES = [
   ["/chat/keys", "Rotate key"],
   ["/chat", "Encrypted chat"],
   ["/login", "Log in"],
-  ["/signup", "Sign up"],
   ["/verify-email", "Verify email"],
   ["/resend-verification", "Resend verification"],
   ["/forgot-password", "Forgot password"],
@@ -62,6 +62,7 @@ export default function Layout({ children }) {
   const shownKey = useRef(focusKey);
   const [openFor, setOpenFor] = useState(null);
   const menuOpen = openFor === pathname;
+  const locked = mustChangePassword();
 
   useEffect(() => {
     document.title = titleFor(pathname);
@@ -137,53 +138,66 @@ export default function Layout({ children }) {
             )}
             <div id="site-menu" className={menuOpen ? "sidebar-menu open" : "sidebar-menu"}>
               <nav aria-label="Main">
-                <p className="nav-label">Portal</p>
-                <ul className="nav-list">
-                  <NavItem to="/" icon="home" end>
-                    Home
-                  </NavItem>
-                  {isStaff() && (
-                    <NavItem to="/students" icon="graduation">
-                      Students
+                {locked ? (
+                  <ul className="nav-list">
+                    <NavItem to="/account" icon="user">
+                      Account
                     </NavItem>
-                  )}
-                  <NavItem to="/courses" icon="book">
-                    Courses
-                  </NavItem>
-                  <NavItem to="/elections" icon="vote">
-                    Elections
-                  </NavItem>
-                  <NavItem to="/chat" icon="chat">
-                    Encrypted chat
-                  </NavItem>
-                  <li>
-                    <NotificationBell />
-                  </li>
-                </ul>
-
-                {isAdmin() && (
+                  </ul>
+                ) : (
                   <>
-                    <p className="nav-label">Admin</p>
+                    <p className="nav-label">Portal</p>
                     <ul className="nav-list">
-                      <NavItem to="/dashboard" icon="chart">
-                        Dashboard
+                      <NavItem to="/" icon="home" end>
+                        Home
                       </NavItem>
-                      <NavItem to="/admin/audit" icon="file">
-                        Audit log
+                      {isStaff() && (
+                        <NavItem to="/students" icon="graduation">
+                          Students
+                        </NavItem>
+                      )}
+                      <NavItem to="/courses" icon="book">
+                        Courses
+                      </NavItem>
+                      <NavItem to="/elections" icon="vote">
+                        Elections
+                      </NavItem>
+                      <NavItem to="/chat" icon="chat">
+                        Encrypted chat
+                      </NavItem>
+                      <li>
+                        <NotificationBell />
+                      </li>
+                    </ul>
+
+                    {isAdmin() && (
+                      <>
+                        <p className="nav-label">Admin</p>
+                        <ul className="nav-list">
+                          <NavItem to="/accounts/new" icon="plus">
+                            Add account
+                          </NavItem>
+                          <NavItem to="/dashboard" icon="chart">
+                            Dashboard
+                          </NavItem>
+                          <NavItem to="/admin/audit" icon="file">
+                            Audit log
+                          </NavItem>
+                        </ul>
+                      </>
+                    )}
+
+                    <p className="nav-label">You</p>
+                    <ul className="nav-list">
+                      <NavItem to="/account" icon="user">
+                        Account
+                      </NavItem>
+                      <NavItem to="/security" icon="lock">
+                        Security
                       </NavItem>
                     </ul>
                   </>
                 )}
-
-                <p className="nav-label">You</p>
-                <ul className="nav-list">
-                  <NavItem to="/account" icon="user">
-                    Account
-                  </NavItem>
-                  <NavItem to="/security" icon="lock">
-                    Security
-                  </NavItem>
-                </ul>
               </nav>
               <ThemeToggle />
               <button type="button" className="logout" onClick={logout}>

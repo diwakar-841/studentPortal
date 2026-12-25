@@ -124,7 +124,7 @@ export default function Login() {
   return (
     <form onSubmit={submitPassword} aria-busy={busy} aria-labelledby="login-title">
       <h1 id="login-title">Log in</h1>
-      <p className="subtitle">Welcome back. Enter your details to continue.</p>
+      <p className="subtitle">Use the college email and password your admin gave you.</p>
       <label>
         Email
         <input
@@ -162,9 +162,7 @@ export default function Login() {
       <p>
         <Link to="/forgot-password">Forgot your password?</Link>
       </p>
-      <p>
-        New here? <Link to="/signup">Create an account</Link>
-      </p>
+      <p className="hint">Accounts are created by your college admin.</p>
     </form>
   );
 }

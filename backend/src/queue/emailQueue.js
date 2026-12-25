@@ -49,6 +49,19 @@ export const queueVerificationEmail = async (email, token) => {
   return true;
 };
 
+export const queueWelcomeEmail = async (email, details) => {
+  if (!mailIsConfigured()) {
+    return false;
+  }
+
+  await getEmailQueue().add("welcome", {
+    email,
+    ...details
+  });
+
+  return true;
+};
+
 export const queuePasswordResetEmail = async (email, token) => {
   if (!mailIsConfigured()) {
     return false;

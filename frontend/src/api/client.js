@@ -119,4 +119,6 @@ const decodePayload = (token) => {
 
 export const isAdmin = () => decodePayload(accessToken ?? "")?.role === "admin";
 
+export const mustChangePassword = () => decodePayload(accessToken ?? "")?.mcp === true;
+
 export const isStaff = () => ["admin", "teacher"].includes(decodePayload(accessToken ?? "")?.role);

@@ -4,6 +4,7 @@ import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import studentRoute from "./route/studentRoute.js";
+import accountRoute from "./route/accountRoute.js";
 import authRoute from "./route/authRoute.js";
 import courseRoute from "./route/courseRoute.js";
 import reportRoute from "./route/reportRoute.js";
@@ -62,6 +63,7 @@ app.get(
 app.use("/api/auth/mfa", mfaRoute);
 app.use("/api/auth/passkeys", passkeyRoute);
 app.use("/api/auth", authRoute);
+app.use("/api/accounts", accountRoute);
 app.use("/api/admin/audit", auditRoute);
 app.use("/api/student", studentRoute);
 app.use("/api/course", courseRoute);

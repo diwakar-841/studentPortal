@@ -44,6 +44,17 @@ export const sendVerificationEmail = async (email, verificationToken) => {
   });
 };
 
+export const sendWelcomeEmail = async (email, { name, collegeEmail, password }) => {
+  const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+
+  return sendEmail({
+    to: email,
+    subject: "Your college portal account",
+    text: `Hello ${name},\n\nYour account is ready.\nSign in at ${frontendUrl}/login\nLogin email: ${collegeEmail}\nTemporary password: ${password}\n\nYou must change this password the first time you sign in.`,
+    html: `<h2>Welcome, ${name}</h2><p>Your account is ready.</p><p>Sign in at <a href="${frontendUrl}/login">${frontendUrl}/login</a></p><p>Login email: <b>${collegeEmail}</b><br>Temporary password: <b>${password}</b></p><p>You must change this password the first time you sign in.</p>`
+  });
+};
+
 export const sendPasswordResetEmail = async (email, resetToken) => {
   const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
   const resetLink = `${frontendUrl}/reset-password?token=${encodeURIComponent(resetToken)}`;

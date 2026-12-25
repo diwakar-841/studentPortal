@@ -59,13 +59,6 @@ export const loginWithPasskey = async () => {
   setAccessToken(data.accessToken);
 };
 
-export const register = (name, email, password, department) =>
-  api("/api/auth/register", {
-    method: "POST",
-    body: { name, email, password, department: department || undefined },
-    auth: false
-  });
-
 export const verifyEmail = (verificationToken) =>
   api("/api/auth/verify-email", { method: "POST", body: { verificationToken }, auth: false });
 

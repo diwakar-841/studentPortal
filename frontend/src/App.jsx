@@ -27,7 +27,7 @@ import CourseNew from "./pages/CourseNew.jsx";
 import Person from "./pages/Person.jsx";
 import Chat from "./chat/Chat.jsx";
 import RotateKeys from "./chat/RotateKeys.jsx";
-import Signup from "./pages/Signup.jsx";
+import AddAccount from "./pages/AddAccount.jsx";
 import VerifyEmail from "./pages/VerifyEmail.jsx";
 import ResendVerification from "./pages/ResendVerification.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
@@ -45,7 +45,6 @@ export default function App() {
           <Layout>
             <Routes>
               <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
               <Route path="/verify-email" element={<VerifyEmail />} />
               <Route path="/resend-verification" element={<ResendVerification />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -82,6 +81,7 @@ export default function App() {
                   <Route path="/students/import" element={<ImportStudents />} />
                   <Route path="/elections/new" element={<ElectionNew />} />
                   <Route path="/courses/new" element={<CourseNew />} />
+                  <Route path="/accounts/new" element={<AddAccount />} />
                   <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/admin/audit" element={<AuditLog />} />
                 </Route>

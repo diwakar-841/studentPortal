@@ -15,6 +15,7 @@ export const ACTIONS = Object.freeze({
   PASSKEY_COUNTER_REPLAY: "passkey.counter_replay",
 
   USER_ROLE_CHANGED: "user.role_changed",
+  USER_CREATED: "user.created",
 
   STUDENT_CREATED: "student.created",
   STUDENT_UPDATED: "student.updated",

@@ -2,7 +2,12 @@ import "dotenv/config";
 import { Worker, UnrecoverableError } from "bullmq";
 import IORedis from "ioredis";
 import { EMAIL_QUEUE } from "./queue/emailQueue.js";
-import { sendVerificationEmail, sendPasswordResetEmail, mailIsConfigured } from "./config/mail.js";
+import {
+  sendVerificationEmail,
+  sendPasswordResetEmail,
+  sendWelcomeEmail,
+  mailIsConfigured
+} from "./config/mail.js";
 
 import { logger } from "./config/logger.js";
 
@@ -21,6 +26,9 @@ const processEmail = async (job) => {
   try {
     if (job.name === "verification") {
       return await sendVerificationEmail(email, token);
+    }
+    if (job.name === "welcome") {
+      return await sendWelcomeEmail(email, job.data);
     }
     if (job.name === "password-reset") {
       return await sendPasswordResetEmail(email, token);

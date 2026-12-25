@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
+import bcrypt from "bcrypt";
 import request from "supertest";
 import app from "../src/app.js";
+import User from "../src/model/userModel.js";
+import { createEmailVerificationToken } from "../src/service/authService.js";
 import { startDB, stopDB, clearDB } from "./helpers/db.js";
 
 beforeAll(startDB);
@@ -9,7 +12,16 @@ beforeEach(clearDB);
 
 const account = { name: "New User", email: "new@test.com", password: "Password123" };
 
-const register = () => request(app).post("/api/auth/register").send(account).expect(201);
+const register = async () => {
+  const user = await User.create({
+    name: account.name,
+    email: account.email,
+    password: await bcrypt.hash(account.password, 4),
+    emailVerified: false
+  });
+
+  return { body: await createEmailVerificationToken(user.id) };
+};
 const resend = (email) => request(app).post("/api/auth/resend-verification").send({ email });
 const verify = (verificationToken) =>
   request(app).post("/api/auth/verify-email").send({ verificationToken });

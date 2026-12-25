@@ -60,7 +60,9 @@ and can be rotated. Messages show one tick (sent), two ticks (delivered) and blu
 
 **Accounts and security**
 
-- Sign-up with email verification, login, forgot and reset password
+- No public sign-up: an admin creates each student or teacher account (college email to log in,
+  personal email for the details, role, department, school and a temporary password). The user
+  must choose a new password at the first login. Forgot and reset password work as usual
 - Short-lived access token in memory plus a rotating refresh token in an httpOnly cookie
 - Two-step verification (authenticator app and recovery codes) and passkeys (WebAuthn)
 - Device list with "log out this device" and "log out everywhere"
@@ -134,8 +136,10 @@ You need Node.js 22, Docker (for MongoDB and Redis) and Git.
    openssl rand -base64 32
    ```
 
-   Without SMTP settings, development responses include the verification and reset tokens, and
-   the sign-up page shows a shortcut link. With SMTP settings, emails are sent by the worker.
+   Without SMTP settings, development responses include the reset token, and the Add account page
+   shows the login details on screen so the admin can pass them on. With SMTP settings, the worker
+   also emails them to the person's personal email. Set `COLLEGE_EMAIL_DOMAIN` (for example
+   `xyz.college.ac.in`) to accept only college emails from that domain.
 
 3. **Start the API and the worker**
 
@@ -155,15 +159,15 @@ You need Node.js 22, Docker (for MongoDB and Redis) and Git.
 
    Open http://localhost:5173. The dev server proxies `/api` and `/socket.io` to port 5000.
 
-5. **Create your first admin.** Sign up and verify your email on the site, then:
+5. **Create your first admin.** There is no sign-up page, so make the first account from the
+   command line:
 
    ```bash
    cd backend
-   node scripts/promoteUser.js you@example.com --admin --name="Your Name"
-   node scripts/promoteUser.js teacher@example.com --teacher --department=BSC
+   node scripts/createUser.js admin@college.edu --admin --name="Your Name" --password="a-long-password"
    ```
 
-   Log in again. The Dashboard, Import and Audit log pages now appear.
+   Log in with it. Use **Add account** in the sidebar to create students and teachers.
 
 ### Elections (optional)
 
@@ -214,14 +218,14 @@ npm test                      # builds the frontend, then runs the browser tests
 ```
 
 The browser tests cover login, two-step verification, passkeys, notifications, student records,
-student privacy, profile access rules and course enrollment. The election flow is covered by API
+student privacy, profile access rules, admin-created accounts and course enrollment. The election flow is covered by API
 and logic tests that use a fake chain, so they run without a blockchain.
 
 ## Known limits
 
 - The election chain is a local development chain, not a public network.
 - Course enrollment is for login accounts; the Students list is a separate admin-managed record set.
-- Students who sign up after an election was created cannot vote in that election, because the
+- Students added after an election was created cannot vote in that election, because the
   voter list is written to the contract when the election is created.
 
 ## Docker

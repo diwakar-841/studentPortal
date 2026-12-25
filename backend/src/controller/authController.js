@@ -1,5 +1,4 @@
 import {
-  registerUser,
   verifyCredentials,
   startSession,
   refreshSession,
@@ -40,44 +39,6 @@ const clearRefreshCookie = (res) => {
     sameSite: "strict",
     path: "/api/auth"
   });
-};
-
-export const register = async (req, res, next) => {
-  try {
-    const user = await registerUser(req.body);
-
-    const { verificationToken, email } = await createEmailVerificationToken(user.id);
-
-    let queued = false;
-
-    try {
-      queued = await queueVerificationEmail(email, verificationToken);
-    } catch (queueError) {
-      req.log.error(
-        {
-          err: queueError
-        },
-        "verification email failed"
-      );
-    }
-
-    const response = {
-      message: "User registered. Please verify your email before logging in.",
-      user
-    };
-
-    if (isDevelopment && !queued) {
-      response.verificationToken = verificationToken;
-      response.note = "Development only: use this token with POST /api/auth/verify-email.";
-    } else if (!mailIsConfigured()) {
-      response.message =
-        "User registered, but email delivery is not configured. Configure SMTP to send verification emails.";
-    }
-
-    return res.status(201).json(response);
-  } catch (error) {
-    return next(error);
-  }
 };
 
 export const sendTokens = (res, tokens) => {

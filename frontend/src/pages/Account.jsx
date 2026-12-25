@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { mustChangePassword } from "../api/client.js";
 import { useAuth } from "../auth/useAuth.js";
 import { newPasswordProblem } from "../auth/passwordRule.js";
 import {
@@ -31,6 +32,7 @@ const ROLE_LABELS = { admin: "Admin", teacher: "Teacher", user: "Student" };
 
 export default function Account() {
   const { logout } = useAuth();
+  const locked = mustChangePassword();
   const sessions = useAsync((signal) => listSessions(signal), []);
   const profile = useAsync((signal) => getProfile(signal), []);
   const [department, setDepartment] = useState(null);
@@ -124,7 +126,11 @@ export default function Account() {
         </section>
       )}
 
-      {profile.status === "ready" && (
+      {locked && (
+        <p role="status">You are using a temporary password. Choose your own to continue.</p>
+      )}
+
+      {!locked && profile.status === "ready" && (
         <form onSubmit={submitDepartment} aria-labelledby="department-title">
           <h2 id="department-title">Your department</h2>
           <label>
@@ -184,44 +190,46 @@ export default function Account() {
         <p role="alert">{error}</p>
       </form>
 
-      <section aria-labelledby="sessions-title">
-        <h2 id="sessions-title">Where you are logged in</h2>
+      {!locked && (
+        <section aria-labelledby="sessions-title">
+          <h2 id="sessions-title">Where you are logged in</h2>
 
-        {sessions.status === "loading" && <Loading />}
+          {sessions.status === "loading" && <Loading />}
 
-        {sessions.status === "error" && (
-          <p role="alert">
-            {sessions.error.message} <button onClick={sessions.reload}>Try again</button>
-          </p>
-        )}
+          {sessions.status === "error" && (
+            <p role="alert">
+              {sessions.error.message} <button onClick={sessions.reload}>Try again</button>
+            </p>
+          )}
 
-        {sessions.status === "ready" && (
-          <ul className="session-list">
-            {sessions.data.sessions.map((s) => (
-              <li key={s._id} className="session">
-                <span className="icon" aria-hidden="true">
-                  {deviceIcon(s.userAgent)}
-                </span>
-                <div className="session-info">
-                  <strong>
-                    {describeDevice(s.userAgent)}
-                    {s.isCurrent && <span className="pill good"> This device</span>}
-                  </strong>
-                  <small>
-                    {s.ip ? `${s.ip} · ` : ""}last used {new Date(s.lastUsedAt).toLocaleString()}
-                  </small>
-                </div>
-                {!s.isCurrent && <button onClick={() => revoke(s)}>Log out this device</button>}
-              </li>
-            ))}
-          </ul>
-        )}
+          {sessions.status === "ready" && (
+            <ul className="session-list">
+              {sessions.data.sessions.map((s) => (
+                <li key={s._id} className="session">
+                  <span className="icon" aria-hidden="true">
+                    {deviceIcon(s.userAgent)}
+                  </span>
+                  <div className="session-info">
+                    <strong>
+                      {describeDevice(s.userAgent)}
+                      {s.isCurrent && <span className="pill good"> This device</span>}
+                    </strong>
+                    <small>
+                      {s.ip ? `${s.ip} · ` : ""}last used {new Date(s.lastUsedAt).toLocaleString()}
+                    </small>
+                  </div>
+                  {!s.isCurrent && <button onClick={() => revoke(s)}>Log out this device</button>}
+                </li>
+              ))}
+            </ul>
+          )}
 
-        <button type="button" onClick={everywhere}>
-          Log out everywhere
-        </button>
-        <p role="alert">{sessionError}</p>
-      </section>
+          <button type="button" onClick={everywhere}>
+            Log out everywhere
+          </button>
+          <p role="alert">{sessionError}</p>
+        </section>
+      )}
     </>
   );
 }

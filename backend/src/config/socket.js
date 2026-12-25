@@ -33,6 +33,9 @@ export const initSocket = (httpServer) => {
       const payload = jwt.verify(token, process.env.JWT_SECRET, {
         algorithms: ["HS256"]
       });
+      if (payload.mcp) {
+        return next(new Error("PASSWORD_CHANGE_REQUIRED"));
+      }
       const sessionActive = await Session.exists({
         _id: payload.sid,
         user: payload.userId,

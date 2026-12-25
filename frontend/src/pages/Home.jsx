@@ -45,6 +45,12 @@ const ADMIN = [
     text: "Dashboard",
     about: "Numbers and charts about the students."
   },
+  {
+    to: "/accounts/new",
+    icon: "plus",
+    text: "Add account",
+    about: "Create a student or teacher login."
+  },
   { to: "/students/new", icon: "plus", text: "New student", about: "Add one student." },
   {
     to: "/students/import",

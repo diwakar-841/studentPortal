@@ -72,11 +72,11 @@ describe("input safety", () => {
       .expect(400);
   });
 
-  it("rejects passwords longer than 72 bytes", async () => {
+  it("does not offer public sign-up", async () => {
     await request(app)
       .post("/api/auth/register")
-      .send({ name: "Test", email: "long@test.com", password: "a".repeat(73) })
-      .expect(400);
+      .send({ name: "Test", email: "open@test.com", password: "Password123" })
+      .expect(404);
   });
 });
 

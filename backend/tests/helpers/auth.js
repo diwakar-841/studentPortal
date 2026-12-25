@@ -1,3 +1,4 @@
+import bcrypt from "bcrypt";
 import request from "supertest";
 import app from "../../src/app.js";
 import User from "../../src/model/userModel.js";
@@ -8,26 +9,13 @@ export const createVerifiedUser = async ({
   password = "Password123",
   role = "user"
 } = {}) => {
-  await request(app)
-    .post("/api/auth/register")
-    .send({
-      name,
-      email,
-      password
-    })
-    .expect(201);
-
-  await User.updateOne(
-    {
-      email
-    },
-    {
-      $set: {
-        emailVerified: true,
-        role
-      }
-    }
-  );
+  await User.create({
+    name,
+    email,
+    password: await bcrypt.hash(password, 4),
+    role,
+    emailVerified: true
+  });
 
   return {
     email,

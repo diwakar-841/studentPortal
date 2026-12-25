@@ -49,6 +49,21 @@ const userSchema = new mongoose.Schema(
       enum: ["BSC", "BCA", "BTECH"],
       default: null
     },
+    personalEmail: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: null
+    },
+    school: {
+      type: String,
+      trim: true,
+      default: null
+    },
+    mustChangePassword: {
+      type: Boolean,
+      default: false
+    },
     resetPasswordToken: {
       type: String,
       default: null,

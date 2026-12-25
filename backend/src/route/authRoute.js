@@ -1,6 +1,5 @@
 import express from "express";
 import {
-  register,
   profile,
   saveProfile,
   login,
@@ -26,11 +25,10 @@ import {
   registerLimiter,
   secondFactorLimiter
 } from "../middleware/rateLimitMiddleware.js";
-import { validateLogin, validateRegistration } from "../middleware/validateMiddleware.js";
+import { validateLogin } from "../middleware/validateMiddleware.js";
 
 const router = express.Router();
 
-router.post("/register", registerLimiter, validateRegistration, register);
 router.post("/login", loginLimiter, validateLogin, login);
 router.post("/refresh", refreshToken);
 router.post("/logout", authMiddleware, auditRoute({ action: ACTIONS.AUTH_LOGOUT }), logout);

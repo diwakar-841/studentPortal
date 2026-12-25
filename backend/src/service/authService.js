@@ -54,7 +54,8 @@ const signAccessToken = (user, sessionId) =>
     {
       userId: user._id.toString(),
       role: user.role,
-      sid: sessionId.toString()
+      sid: sessionId.toString(),
+      ...(user.mustChangePassword ? { mcp: true } : {})
     },
     process.env.JWT_SECRET,
     {
@@ -167,6 +168,9 @@ const safeUser = (user) => ({
   email: user.email,
   role: user.role,
   department: user.department ?? null,
+  school: user.school ?? null,
+  personalEmail: user.personalEmail ?? null,
+  mustChangePassword: Boolean(user.mustChangePassword),
   emailVerified: user.emailVerified,
   createdAt: user.createdAt
 });
@@ -205,38 +209,71 @@ export const updateProfile = async (userId, { department }) => {
   return safeUser(user);
 };
 
-export const registerUser = async ({ name, email, password, department }) => {
-  if (typeof name !== "string" || !name.trim()) {
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const cleanEmail = (value, label) => {
+  const email = typeof value === "string" ? value.trim().toLowerCase() : "";
+
+  if (!EMAIL_PATTERN.test(email)) {
+    throw new AppError(`A valid ${label} is required`, 400);
+  }
+
+  return email;
+};
+
+export const createAccount = async ({
+  name,
+  email,
+  personalEmail,
+  role = "user",
+  department,
+  school,
+  password
+}) => {
+  if (typeof name !== "string" || !name.trim() || name.trim().length > 100) {
     throw new AppError("Name is required", 400);
   }
 
-  if (typeof email !== "string" || !email.trim()) {
-    throw new AppError("Email is required", 400);
+  const collegeEmail = cleanEmail(email, "college email");
+  const contactEmail = cleanEmail(personalEmail, "personal email");
+
+  const domain = (process.env.COLLEGE_EMAIL_DOMAIN || "").trim().toLowerCase().replace(/^@/, "");
+
+  if (domain && !collegeEmail.endsWith(`@${domain}`)) {
+    throw new AppError(`College email must end with @${domain}`, 400);
+  }
+
+  if (collegeEmail === contactEmail) {
+    throw new AppError("Personal email must be different from the college email", 400);
+  }
+
+  if (!["user", "teacher"].includes(role)) {
+    throw new AppError("Role must be student or teacher", 400);
   }
 
   if (!isValidPassword(password)) {
     throw new AppError("Password must be between 8 and 72 characters", 400);
   }
 
+  const schoolName =
+    typeof school === "string" && school.trim() ? school.trim().slice(0, 100) : null;
+
   const normalizedDepartment = normalizeDepartment(department);
 
-  const normalizedEmail = email.trim().toLowerCase();
-
-  const existingUser = await User.findOne({
-    email: normalizedEmail
-  });
-
-  if (existingUser) {
-    throw new AppError("Email already registered", 409);
+  if (await User.exists({ email: collegeEmail })) {
+    throw new AppError("An account with this college email already exists", 409);
   }
-
-  const hashedPassword = await bcrypt.hash(password, 10);
 
   const user = await User.create({
     name: name.trim(),
-    email: normalizedEmail,
-    password: hashedPassword,
-    department: normalizedDepartment
+    email: collegeEmail,
+    personalEmail: contactEmail,
+    password: await bcrypt.hash(password, 10),
+    role,
+    department: normalizedDepartment,
+    school: schoolName,
+    emailVerified: true,
+    mustChangePassword: true
   });
 
   return safeUser(user);
@@ -343,6 +380,7 @@ export const changePassword = async (userId, currentPassword, newPassword) => {
   }
 
   user.password = await bcrypt.hash(newPassword, 10);
+  user.mustChangePassword = false;
 
   await user.save({ validateBeforeSave: false });
 
@@ -379,7 +417,7 @@ export const createPasswordResetToken = async (email) => {
 
   return {
     resetToken,
-    email: user.email
+    email: user.personalEmail || user.email
   };
 };
 
@@ -402,6 +440,7 @@ export const resetPassword = async (resetToken, newPassword) => {
   }
 
   user.password = await bcrypt.hash(newPassword, 10);
+  user.mustChangePassword = false;
   user.resetPasswordToken = null;
   user.resetPasswordTokenExpires = null;
 

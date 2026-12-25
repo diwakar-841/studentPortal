@@ -36,33 +36,6 @@ export const validateStudent = (req, res, next) => {
   return next();
 };
 
-export const validateRegistration = (req, res, next) => {
-  const { name, email, password, department } = req.body;
-
-  if (typeof name !== "string" || !name.trim()) {
-    return res.status(400).json({ message: "Name is required" });
-  }
-
-  if (
-    department !== undefined &&
-    department !== null &&
-    department !== "" &&
-    !["BSC", "BCA", "BTECH"].includes(String(department).toUpperCase())
-  ) {
-    return res.status(400).json({ message: "Department must be BSC, BCA or BTECH" });
-  }
-
-  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-    return res.status(400).json({ message: "A valid email is required" });
-  }
-
-  if (!isValidPassword(password)) {
-    return res.status(400).json({ message: "Password must be between 8 and 72 characters" });
-  }
-
-  return next();
-};
-
 export const validateLogin = (req, res, next) => {
   const { email, password } = req.body;
 
