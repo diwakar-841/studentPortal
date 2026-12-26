@@ -22,6 +22,26 @@ These show the interface with demo data.
 | ---------------------------- | -------------------------------- |
 | ![Courses](docs/courses.png) | ![Dashboard](docs/dashboard.png) |
 
+| Add account (admin)                  | Account and password         |
+| ------------------------------------ | ---------------------------- |
+| ![Add account](docs/add-account.png) | ![Account](docs/account.png) |
+
+| Course                            | New course (admin)                 |
+| --------------------------------- | ---------------------------------- |
+| ![Course](docs/course-detail.png) | ![New course](docs/course-new.png) |
+
+| Elections                        | New election (admin)                   |
+| -------------------------------- | -------------------------------------- |
+| ![Elections](docs/elections.png) | ![New election](docs/election-new.png) |
+
+| Notifications and announcements          | Profile                      |
+| ---------------------------------------- | ---------------------------- |
+| ![Notifications](docs/notifications.png) | ![Profile](docs/profile.png) |
+
+| Audit log (admin)                | Import students (admin)    |
+| -------------------------------- | -------------------------- |
+| ![Audit log](docs/audit-log.png) | ![Import](docs/import.png) |
+
 ## What it does
 
 There are three roles: **student**, **teacher** and **admin**. Students and teachers belong to a
